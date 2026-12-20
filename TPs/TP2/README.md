@@ -76,6 +76,8 @@ L'application reprend la présentation du TP1 : fond sombre, sections empilées 
 
 Chiffrer ou déchiffrer un message avec une clé. Le résultat est affiché tel quel, avec le nombre de lettres traitées et la clé effective.
 
+![Section Vigenère — chiffrement de « ATTAQUE A L AUBE » avec la clé CLE](docs/screenshots/vigenere.png)
+
 ### 2. Casseur — longueur connue
 
 On colle un texte chiffré, on saisit la longueur de clé, puis on lance le cassage. L'interface affiche :
@@ -84,9 +86,13 @@ On colle un texte chiffré, on saisit la longueur de clé, puis on lance le cass
 - le **texte déchiffré** ;
 - un tableau par colonne : lettre la plus fréquente, décalage, lettre de clé retenue et correction éventuelle par khi².
 
+![Casseur — clé QZKVM retrouvée avec la longueur 5 et détail des colonnes](docs/screenshots/casseur.png)
+
 ### 3. Bonus — longueur inconnue
 
 Le casseur essaie les longueurs **L = 2 à 10** (bornes modifiables), calcule un indice de coïncidence et un score de vraisemblance française, puis choisit la plus petite longueur lisible. Un tableau compare toutes les longueurs testées.
+
+![Bonus — longueur 5 et clé QZKVM retrouvées automatiquement, tableau des candidats](docs/screenshots/bonus.png)
 
 Les boutons **« Charger la démo »** remplissent le champ avec le texte de démonstration et lancent le calcul.
 
@@ -326,6 +332,11 @@ TP2/
 ├── app.py                  # Serveur Flask, interface (style TP1) et routes API
 ├── vigenere.py             # Cœur : normalisation, Vigenère, casseur, bonus, tests, CLI
 ├── requirements.txt        # Flask
+├── docs/
+│   └── screenshots/        # Captures d'écran de l'interface (README)
+│       ├── vigenere.png
+│       ├── casseur.png
+│       └── bonus.png
 └── README.md               # Ce fichier
 ```
 
