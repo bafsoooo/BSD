@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import string
+import sys
 
 ALPHABET = string.ascii_uppercase
 MAX_LETTER = len(ALPHABET) - 1  # Z = 25
@@ -379,33 +380,7 @@ def run_tests(verbose: bool = True) -> bool:
 # 7. Ligne de commande
 # ──────────────────────────────────────────────
 
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="CryptoBox TP3 — RSA jouet codé à la main."
-    )
-    parser.add_argument("--tests", action="store_true", help="lance les tests")
-    parser.add_argument("--keys", action="store_true",
-                        help="calcule n, phi et d à partir de p, q, e")
-    parser.add_argument("--p", type=int, help="premier facteur p")
-    parser.add_argument("--q", type=int, help="second facteur q")
-    parser.add_argument("--e", type=int, help="exposant public e")
-    parser.add_argument("--d", type=int, help="exposant privé d")
-    parser.add_argument("--n", type=int, help="module n")
-    parser.add_argument("--encrypt-word", metavar="MOT",
-                        help="chiffre un mot lettre par lettre")
-    parser.add_argument("--decrypt-word", metavar="NOMBRES",
-                        help="déchiffre une suite de nombres en mot")
-    parser.add_argument("--encrypt-number", type=int, metavar="M",
-                        help="chiffre un nombre")
-    parser.add_argument("--decrypt-number", type=int, metavar="C",
-                        help="déchiffre un nombre")
-    parser.add_argument("--break", dest="break_rsa", action="store_true",
-                        help="casse une clé publique (n, e) et déchiffre")
-    parser.add_argument("--cipher", metavar="NOMBRES",
-                        help="message chiffré pour --break")
-
-    args = parser.parse_args()
-
+def _run_cli(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
     if args.tests:
         raise SystemExit(0 if run_tests() else 1)
 
@@ -459,6 +434,40 @@ def main() -> None:
         return
 
     parser.print_help()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="CryptoBox TP3 — RSA jouet codé à la main."
+    )
+    parser.add_argument("--tests", action="store_true", help="lance les tests")
+    parser.add_argument("--keys", action="store_true",
+                        help="calcule n, phi et d à partir de p, q, e")
+    parser.add_argument("--p", type=int, help="premier facteur p")
+    parser.add_argument("--q", type=int, help="second facteur q")
+    parser.add_argument("--e", type=int, help="exposant public e")
+    parser.add_argument("--d", type=int, help="exposant privé d")
+    parser.add_argument("--n", type=int, help="module n")
+    parser.add_argument("--encrypt-word", metavar="MOT",
+                        help="chiffre un mot lettre par lettre")
+    parser.add_argument("--decrypt-word", metavar="NOMBRES",
+                        help="déchiffre une suite de nombres en mot")
+    parser.add_argument("--encrypt-number", type=int, metavar="M",
+                        help="chiffre un nombre")
+    parser.add_argument("--decrypt-number", type=int, metavar="C",
+                        help="déchiffre un nombre")
+    parser.add_argument("--break", dest="break_rsa", action="store_true",
+                        help="casse une clé publique (n, e) et déchiffre")
+    parser.add_argument("--cipher", metavar="NOMBRES",
+                        help="message chiffré pour --break")
+
+    args = parser.parse_args()
+
+    try:
+        _run_cli(parser, args)
+    except ValueError as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

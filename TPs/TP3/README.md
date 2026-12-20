@@ -374,6 +374,24 @@ def break_rsa(n: int, e: int, numbers: list[int]) -> dict:
 
 ---
 
+### 8. Pourquoi RSA est-il sûr ?
+
+La sécurité de RSA repose sur une **asymétrie de difficulté** entre deux opérations :
+
+| Opération | Qui la fait | Difficulté |
+|---|---|---|
+| Multiplier deux grands nombres premiers `p × q` | Tout le monde (fabrication des clés) | Facile, quasi instantané |
+| Retrouver `p` et `q` à partir de `n` | Un attaquant qui ne connaît que la clé publique `(n, e)` | **Très difficile** pour de grands `n` |
+
+- La clé publique `(n, e)` peut être donnée à tout le monde.
+- Pour retrouver la clé privée `d`, il faut calculer `φ = (p − 1)(q − 1)`, donc **connaître `p` et `q`**.
+- Or, sans `p` ni `q`, il faut **factoriser `n`**. Aucun algorithme connu ne sait factoriser un nombre de 2048 bits (environ 600 chiffres décimaux) en un temps raisonnable, même avec les ordinateurs actuels. C'est le **problème de la factorisation**.
+- À l'inverse, si `p` et `q` sont connus, calculer `n`, `φ` et `d` est immédiat. C'est ce que fait `break_rsa` : il factorise `n` par essais successifs, ce qui est **instantané pour `n = 3233`** (RSA jouet) mais **irréalisable pour un vrai `n`**.
+
+En résumé : RSA est sûr **tant que `n` est assez grand et que la factorisation reste difficile**. Dans ce TP, les clés sont volontairement minuscules (`n = 55`, `3233`) pour pouvoir être cassées à la main : ce sont des **RSA jouets**, pédagogiques, et **jamais** utilisables pour protéger de vraies données.
+
+---
+
 ## Partie B — empreintes SHA-256
 
 Cette partie utilise **`hashlib`**, la bibliothèque standard de Python, comme autorisé par le sujet.
@@ -454,6 +472,32 @@ def compare_files(path1, path2) -> dict:
 L'interface affiche le verdict et les deux empreintes.
 
 ![Comparaison SHA-256 de deux fichiers](screenshots/06-sha-comparaison.png)
+
+---
+
+### 4. Sens unique et effet avalanche
+
+**Sens unique (one-way) :**
+
+SHA-256 est une fonction de hachage **à sens unique** : il est facile de calculer l'empreinte d'un message, mais **impossible en pratique** de retrouver le message à partir de son empreinte.
+
+- **Calculer `SHA-256(message)`** : instantané, quelle que soit la taille du message.
+- **Retrouver le message depuis l'empreinte** : il faudrait essayer tous les messages possibles, soit `2²⁵⁶` possibilités (environ `10⁷⁷`). Même avec tous les ordinateurs du monde, cela prendrait un temps démesuré.
+- C'est pour cela que le **bonus** fonctionne : on ne « déchiffre » pas l'empreinte, on essaie les 456 976 combinaisons de 4 lettres jusqu'à trouver celle qui redonne la même empreinte. Avec un vrai mot de passe long, cette recherche deviendrait irréalisable.
+- Une empreinte SHA-256 a **256 bits** (64 caractères hexadécimaux). Deux messages différents ont une probabilité infime de produire la même empreinte (collision) : c'est ce qui permet de comparer des fichiers de façon fiable.
+
+**Effet avalanche :**
+
+L'**effet avalanche** signifie qu'une **toute petite modification** du message d'entrée change **complètement** l'empreinte de sortie, en moyenne **la moitié des bits** (environ 128 bits sur 256).
+
+Exemple : ajouter ou changer un seul caractère suffit à bouleverser toute l'empreinte.
+
+| Entrée | Empreinte SHA-256 |
+|---|---|
+| `abc` | `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad` |
+| `abd` | `a52d159f262b2c6ddb724a61840befc36eb30c88877a4030b65cbe86298449c9` |
+
+Conséquence pratique : on ne peut pas deviner une empreinte « proche » à partir d'une autre, ni repérer où le message a été modifié. C'est pourquoi SHA-256 est utilisé pour **vérifier l'intégrité** d'un fichier : la moindre modification, même d'un seul octet, produit une empreinte différente et la comparaison échoue.
 
 ---
 
@@ -627,6 +671,22 @@ python sha256tool.py --compare fichier1.txt fichier2.txt
 
 # Bonus : retrouver un mot de passe de 4 lettres
 python sha256tool.py --password EMPREINTE_SHA256
+```
+
+### Gestion des erreurs en CLI
+
+Les deux scripts attrapent les erreurs usuelles et affichent un message clair sur la sortie d'erreur, avec un code de retour `1` (au lieu d'une trace Python) :
+
+- **fichier absent** (`--file`, `--compare`) : `Erreur : fichier introuvable : …` ;
+- **`e` invalide** (`--keys`, `--encrypt-word`, `--encrypt-number`, `--break`) : `Erreur : e = … est invalide : e et phi = … ne sont pas premiers entre eux.` ;
+- **saisie invalide** : nombres non entiers, `n` trop petit, empreinte SHA-256 mal formée, longueur invalide, etc.
+
+```bash
+python rsa.py --keys --p 5 --q 11 --e 5
+# Erreur : e = 5 est invalide : e et phi = 40 ne sont pas premiers entre eux.
+
+python sha256tool.py --file inexistant.txt
+# Erreur : fichier introuvable : inexistant.txt
 ```
 
 ---

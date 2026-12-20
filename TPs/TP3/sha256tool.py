@@ -21,6 +21,7 @@ import argparse
 import hashlib
 import itertools
 import string
+import sys
 import time
 from pathlib import Path
 
@@ -223,24 +224,7 @@ def run_tests(verbose: bool = True) -> bool:
 # 5. Ligne de commande
 # ──────────────────────────────────────────────
 
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="CryptoBox TP3 — empreintes SHA-256 et bonus mot de passe."
-    )
-    parser.add_argument("--tests", action="store_true", help="lance les tests")
-    parser.add_argument("--text", metavar="TEXTE",
-                        help="empreinte SHA-256 d'un texte")
-    parser.add_argument("--file", metavar="FICHIER",
-                        help="empreinte SHA-256 d'un fichier")
-    parser.add_argument("--compare", nargs=2, metavar=("FICHIER1", "FICHIER2"),
-                        help="compare deux fichiers")
-    parser.add_argument("--password", metavar="EMPREINTE",
-                        help="retrouve un mot de passe de 4 lettres")
-    parser.add_argument("--length", type=int, default=4,
-                        help="longueur du mot de passe (défaut : 4)")
-
-    args = parser.parse_args()
-
+def _run_cli(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
     if args.tests:
         raise SystemExit(0 if run_tests() else 1)
 
@@ -276,6 +260,34 @@ def main() -> None:
         return
 
     parser.print_help()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="CryptoBox TP3 — empreintes SHA-256 et bonus mot de passe."
+    )
+    parser.add_argument("--tests", action="store_true", help="lance les tests")
+    parser.add_argument("--text", metavar="TEXTE",
+                        help="empreinte SHA-256 d'un texte")
+    parser.add_argument("--file", metavar="FICHIER",
+                        help="empreinte SHA-256 d'un fichier")
+    parser.add_argument("--compare", nargs=2, metavar=("FICHIER1", "FICHIER2"),
+                        help="compare deux fichiers")
+    parser.add_argument("--password", metavar="EMPREINTE",
+                        help="retrouve un mot de passe de 4 lettres")
+    parser.add_argument("--length", type=int, default=4,
+                        help="longueur du mot de passe (défaut : 4)")
+
+    args = parser.parse_args()
+
+    try:
+        _run_cli(parser, args)
+    except FileNotFoundError as exc:
+        print(f"Erreur : fichier introuvable : {exc.filename}", file=sys.stderr)
+        raise SystemExit(1)
+    except (ValueError, OSError) as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
